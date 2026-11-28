@@ -10,6 +10,8 @@ Similarly to motors, the position of a servo is expressed as a percentage. This 
 
 Servos are plugged into the **Servo** ports on the BrainBox. The numbers present on each port correspond to the index used in your code.
 
+Most servo ports can also be used as GPIO, see [this page](/programming/gpio) for information on using GPIO.
+
 ## Python
 
 Servo control is provided by the `IO` class in the `robocon.brain` submodule. You will need to import `IO` and the `PWM_SERVO` constant from this module before using servos.
@@ -26,7 +28,7 @@ For example, to control servo 3 instead, replace `servos[0]` with `servos[3]`. A
 :::
 
 :::note
-Servo positions are weird, 0% refers to a "neutral" position that is typically the centre of movement. 100%/-100% may also not correspond to the start/end positions of the servo respectively, for this reason, you can set the position beyond 100%/-100%, though setting too far may damage your servos! On generation 3 BrainBoxes the position is limited to between -140% and 140%.
+Servo positions are weird, 0% refers to a "neutral" position that is typically the centre of movement. 100%/-100% may also not correspond to the start/end positions of the servo respectively, for this reason, you can set the position beyond 100%/-100%, though setting too far may damage your servos! On generation 3 BrainBoxes the position is limited between -140% and 140%.
 :::
 
 Here's a more complete example, moving servo 0 between two positions:

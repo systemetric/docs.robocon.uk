@@ -15,7 +15,9 @@ There are 5 modes:
 |Digital Input|`robocon.brain.INPUT`|Allows you to read a high or low signal|
 |Analog Input|`robocon.brain.INPUT_ANALOG`|Allows you to read a voltage, like a voltmeter|
 |Pullup Input|`robocon.brain.INPUT_PULLUP`|Like input, but uses a [weak pullup resistor](#pull-ups)|
-|PWM Output|`robocon.brain.PWM_SERVO`|Outputs a servo signal, set the position in the same way as [a servo](/programming/servos). Generation 3 BrainBoxes only|
+|PWM Output|`robocon.brain.PWM_SERVO`|Outputs a servo signal, set the position in the same way as [a servo](/programming/servos)|
+|Ultrasound Echo|`robocon.brain.INPUT_ULTRASOUND`|Ultrasound echo signal, can be used to measure distance. Only available on generation 2 BrainBoxes (currently).|
+|Quadrature Encoder|`robocon.brain.INPUT_QUADRATURE`|Quadrature encoder signal input. Only avaliable on generation 2 BrainBoxes (currently).|
 
 :::tip
 The GPIO are numbered 0-3. Generation 2 BrainBoxes were previously numbered 1-4 instead, but this is no longer the case.
@@ -25,7 +27,8 @@ The GPIO are numbered 0-3. Generation 2 BrainBoxes were previously numbered 1-4 
 The `IO` class and the mode constants are provided by the `robocon.brain` submodule. The examples below assume you have imported them and created your `IO` object first:
 
 ```python
-from robocon.brain import IO, OUTPUT, INPUT, INPUT_ANALOG, INPUT_PULLUP, PWM_SERVO
+from robocon.brain import IO, OUTPUT, INPUT, INPUT_ANALOG, INPUT_PULLUP, PWM_SERVO, INPUT_ULTRASOUND, INPUT_QUADRATURE
+import time
 
 I = IO()
 ```
@@ -56,14 +59,49 @@ I.gpio[2].mode = INPUT_ANALOG
 print(I.gpio[2].analog)
 ```
 
-To read a pullup signal on pin 3
+To read a pullup signal on pin 3:
 ```python
 I.gpio[3].mode = INPUT_PULLUP
 print(I.gpio[3].digital) # Note that this output will be inverted - True when the connnection is open, and False when closed.
 ```
 
+To use quadrature encoders (generation 2 BrainBoxes only):
+```python
+I.gpio[0].mode = INPUT_QUADRATURE   # signal A
+I.gpio[1].mode = INPUT_PULLUP       # signal B
+
+I.gpio[0].qe_value = 0  # reset stored value to 0
+
+# ..do something here..
+
+print(I.gpio[0].qe_value)
+```
+
+:::note
+Both BrainBoxes use 16-bit registers, therefore the maximum value when using quadrature encoders is 65535. The pins used for A/B channels must be sequentially numbered.
+:::
+
+To use ultrasound sensors (generation 2 BrainBoxes only):
+```python
+I.gpio[0].mode = OUTPUT             # trigger pin
+I.gpio[1].mode = INPUT_ULTRASOUND   # echo pin
+
+I.gpio[0].digital = True
+# ultrasound reset during trigger pulse
+I.gpio[1].ultrasound_reset()
+time.sleep(0.001)
+I.gpio[0].digital = False
+
+# distance in front of the sensor
+print(I.gpio[1].ultrasound_read())
+```
+
+:::note
+You may need to add either a delay after setting the `OUTPUT` mode, or use a pull-down resistor, to avoid triggering the ultrasound sensor too early, which may cause a timeout error when calling `ultrasound_read`.
+:::
+
 :::tip
-All modes can be used on all pins, except that `PWM_SERVO` needs a generation 3 BrainBox. Note that you only need to set this mode once in your code, not every time you read an input or send an output.
+Most modes can be used on most pins, an exception will be thrown when setting an invalid pin mode. Note that you only need to set this mode once in your code, not every time you read an input or send an output.
 :::
 
 Here's a more complete example:
